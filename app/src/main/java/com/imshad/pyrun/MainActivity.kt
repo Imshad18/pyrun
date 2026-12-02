@@ -150,7 +150,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupKeys() {
         val keys = listOf(
-            "⇥", "←", "→", "↑", "↓", "(", ")", ":", "=", "\"", "'", "[", "]", "{", "}",
+            "⇥", "←", "→", "↑", "↓", "#⇄", "(", ")", ":", "=", "\"", "'", "[", "]", "{", "}",
             ".", ",", "_", "#", "+", "-", "*", "/", "<", ">", "!", "%", "&", "|", "@", "\\", "^", "~", ";",
             "⇤", "⇥|"
         )
@@ -160,10 +160,11 @@ class MainActivity : AppCompatActivity() {
             tv.text = when (k) {
                 "⇤" -> "home"
                 "⇥|" -> "end"
+                "#⇄" -> "# toggle"
                 else -> k
             }
             tv.typeface = font
-            if (k in setOf("⇥", "←", "→", "↑", "↓", "⇤", "⇥|")) tv.setTextColor(ContextCompat.getColor(this, R.color.lime))
+            if (k in setOf("⇥", "←", "→", "↑", "↓", "⇤", "⇥|", "#⇄")) tv.setTextColor(ContextCompat.getColor(this, R.color.lime))
             tv.setOnClickListener { onKey(k) }
             if (k in setOf("←", "→", "↑", "↓")) {
                 tv.setOnTouchListener(RepeatListener { onKey(k) })
@@ -182,6 +183,7 @@ class MainActivity : AppCompatActivity() {
             "↓" -> e.moveSelection(SelectionMovement.DOWN)
             "⇤" -> e.moveSelection(SelectionMovement.LINE_START)
             "⇥|" -> e.moveSelection(SelectionMovement.LINE_END)
+            "#⇄" -> toggleComment()
             "(" -> e.insertText("()", 1)
             "[" -> e.insertText("[]", 1)
             "{" -> e.insertText("{}", 1)
@@ -189,6 +191,33 @@ class MainActivity : AppCompatActivity() {
             "'" -> e.insertText("''", 1)
             else -> e.insertText(k, k.length)
         }
+    }
+
+    private fun toggleComment() {
+        val e = b.editor
+        val text = e.text
+        val c = e.cursor
+        val first = c.leftLine
+        var last = c.rightLine
+        if (c.isSelected && last > first && c.rightColumn == 0) last--
+        val lines = (first..last).map { text.getLineString(it) }
+        val nonEmpty = lines.filter { it.isNotBlank() }
+        if (nonEmpty.isEmpty()) return
+        val allCommented = nonEmpty.all { it.trimStart().startsWith("#") }
+        val indent = nonEmpty.minOf { it.length - it.trimStart().length }
+        text.beginBatchEdit()
+        for ((i, line) in lines.withIndex()) {
+            if (line.isBlank()) continue
+            val ln = first + i
+            if (allCommented) {
+                val at = line.indexOf('#')
+                val len = if (line.startsWith("# ", at)) 2 else 1
+                text.delete(ln, at, ln, at + len)
+            } else {
+                text.insert(ln, indent, "# ")
+            }
+        }
+        text.endBatchEdit()
     }
 
     private fun setupConsole() {
@@ -260,7 +289,7 @@ class MainActivity : AppCompatActivity() {
         b.replaceOne.setOnClickListener {
             val s = b.editor.searcher
             if (s.hasQuery()) {
-                if (s.isMatchedPositionSelected) s.replaceThis(b.replaceText.text.toString()) else s.gotoNext()
+                if (s.isMatchedPositionSelected) s.replaceCurrentMatch(b.replaceText.text.toString()) else s.gotoNext()
             }
         }
         b.replaceAll.setOnClickListener {
