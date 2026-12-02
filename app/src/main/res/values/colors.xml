@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- PyRun Neon: black, acid lime, hot pink, violet, cream. No blue / gray / orange. -->
+    <color name="bg">#FF050505</color>
+    <color name="surface">#FF0E090D</color>
+    <color name="surface2">#FF160E17</color>
+    <color name="surface3">#FF20132A</color>
+    <color name="stroke">#FF2E1B33</color>
+    <color name="cream">#FFF6F1E7</color>
+    <color name="lilac">#FFBFA6E8</color>
+    <color name="lilac_dim">#FF7E5F98</color>
+    <color name="lime">#FFC8FF2E</color>
+    <color name="lime_dim">#33C8FF2E</color>
+    <color name="pink">#FFFF2E88</color>
+    <color name="pink_dim">#33FF2E88</color>
+    <color name="violet">#FFA970FF</color>
+    <color name="yellow">#FFFFE45C</color>
+    <color name="mint">#FF4DFFB8</color>
+    <color name="black">#FF000000</color>
+    <color name="transparent">#00000000</color>
+    <color name="ic_launcher_background">#FF050505</color>
+</resources>

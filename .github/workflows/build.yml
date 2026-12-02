@@ -1,0 +1,77 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - id: py
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        env:
+          PYRUN_BUILD_PYTHON: ${{ steps.py.outputs.python-path }}
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew --no-daemon --stacktrace assembleRelease 2>&1 | tee build.log
+
+      - name: Rename APK
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/release/*.apk out/PyRun-v1.0.${{ github.run_number }}.apk
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PyRun-apk
+          path: out/*.apk
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: PyRun v1.0.${{ github.run_number }}
+          body: |
+            Download **PyRun-v1.0.${{ github.run_number }}.apk** below and install it (allow installs from unknown sources).
+            Built from ${{ github.sha }}.
+          files: out/*.apk
+          make_latest: true
+
+      - name: Publish result to ci branch
+        if: always()
+        run: |
+          mkdir -p /tmp/ci
+          cp build.log /tmp/ci/ 2>/dev/null || echo "no log" > /tmp/ci/build.log
+          tail -c 60000 build.log > /tmp/ci/build-tail.log 2>/dev/null || true
+          cp out/*.apk /tmp/ci/ 2>/dev/null || true
+          echo "${{ job.status }} ${{ github.sha }} run=${{ github.run_number }}" > /tmp/ci/STATUS
+          cd /tmp/ci
+          git init -q -b ci
+          git add -A
+          git -c user.name=pyrun-ci -c user.email=ci@pyrun.local commit -qm "ci run ${{ github.run_number }}: ${{ job.status }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" ci

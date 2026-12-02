@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.PyRun" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/lime</item>
+        <item name="colorOnPrimary">@color/black</item>
+        <item name="colorPrimaryContainer">@color/lime_dim</item>
+        <item name="colorOnPrimaryContainer">@color/lime</item>
+        <item name="colorSecondary">@color/pink</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <item name="colorSecondaryContainer">@color/pink_dim</item>
+        <item name="colorOnSecondaryContainer">@color/pink</item>
+        <item name="colorTertiary">@color/violet</item>
+        <item name="colorError">@color/pink</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorSurfaceContainer">@color/surface2</item>
+        <item name="colorSurfaceContainerHigh">@color/surface3</item>
+        <item name="colorSurfaceContainerHighest">@color/surface3</item>
+        <item name="colorSurfaceContainerLow">@color/surface</item>
+        <item name="colorSurfaceContainerLowest">@color/bg</item>
+        <item name="colorSurfaceVariant">@color/surface3</item>
+        <item name="colorOnSurface">@color/cream</item>
+        <item name="colorOnSurfaceVariant">@color/lilac</item>
+        <item name="colorOutline">@color/stroke</item>
+        <item name="colorOutlineVariant">@color/stroke</item>
+        <item name="colorControlNormal">@color/lilac</item>
+        <item name="colorControlActivated">@color/lime</item>
+        <item name="colorControlHighlight">#33FF2E88</item>
+        <item name="android:textColorPrimary">@color/cream</item>
+        <item name="android:textColorSecondary">@color/lilac</item>
+        <item name="android:textColorHint">@color/lilac_dim</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/transparent</item>
+        <item name="android:navigationBarColor">@color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.PyRun.Dialog</item>
+        <item name="snackbarStyle">@style/Widget.PyRun.Snackbar</item>
+        <item name="snackbarButtonStyle">@style/Widget.PyRun.SnackbarButton</item>
+        <item name="snackbarTextViewStyle">@style/Widget.PyRun.SnackbarText</item>
+        <item name="popupMenuStyle">@style/Widget.PyRun.PopupMenu</item>
+        <item name="android:popupMenuStyle">@style/Widget.PyRun.PopupMenu</item>
+        <item name="textAppearanceLargePopupMenu">@style/TextAppearance.PyRun.Menu</item>
+        <item name="textAppearanceSmallPopupMenu">@style/TextAppearance.PyRun.Menu</item>
+    </style>
+
+    <style name="ThemeOverlay.PyRun.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/surface2</item>
+        <item name="colorSurfaceContainerHigh">@color/surface2</item>
+        <item name="colorPrimary">@color/lime</item>
+        <item name="colorOnSurface">@color/cream</item>
+        <item name="colorOnSurfaceVariant">@color/lilac</item>
+        <item name="android:textColorPrimary">@color/cream</item>
+        <item name="shapeAppearanceOverlay">@style/Shape.PyRun.Dialog</item>
+    </style>
+
+    <style name="Shape.PyRun.Dialog" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">22dp</item>
+    </style>
+
+    <style name="Widget.PyRun.Snackbar" parent="Widget.Material3.Snackbar">
+        <item name="backgroundTint">@color/surface3</item>
+    </style>
+    <style name="Widget.PyRun.SnackbarButton" parent="Widget.Material3.Button.TextButton.Snackbar">
+        <item name="android:textColor">@color/lime</item>
+    </style>
+    <style name="Widget.PyRun.SnackbarText" parent="Widget.Material3.Snackbar.TextView">
+        <item name="android:textColor">@color/cream</item>
+    </style>
+    <style name="Widget.PyRun.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_popup</item>
+    </style>
+    <style name="TextAppearance.PyRun.Menu" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">@color/cream</item>
+    </style>
+
+    <style name="PyRun.IconButton" parent="">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:padding">10dp</item>
+        <item name="android:background">@drawable/bg_icon_ripple</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="tint">@color/cream</item>
+    </style>
+
+    <style name="PyRun.Key" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">34dp</item>
+        <item name="android:minWidth">42dp</item>
+        <item name="android:layout_marginEnd">5dp</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/bg_key</item>
+        <item name="android:textColor">@color/cream</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">@font/jetbrains_mono</item>
+    </style>
+
+    <style name="PyRun.Label" parent="">
+        <item name="android:textColor">@color/lilac</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.18</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:fontFamily">@font/jetbrains_mono</item>
+    </style>
+</resources>
