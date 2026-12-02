@@ -422,8 +422,8 @@ def _drop_local_modules(workdir):
 def _format_tb(etype, value, tb, filename):
     """Traceback without PyRun's own frames. Returns (text, user_line)."""
     frames = traceback.extract_tb(tb)
-    here = os.path.abspath(__file__)
-    frames = [f for f in frames if os.path.abspath(f.filename) != here]
+    mine = ("pyrun_core.py", "pyrun_core.pyc")
+    frames = [f for f in frames if os.path.basename(f.filename) not in mine]
     user_line = None
     for f in frames:
         if f.filename == filename:
