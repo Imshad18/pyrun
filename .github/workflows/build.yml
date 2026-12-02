@@ -32,6 +32,13 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Probe dependency versions
+        continue-on-error: true
+        run: |
+          for u in io/github/Rosemoe/sora-editor/editor com/chaquo/python/gradle; do
+            echo "== $u"; curl -s https://repo.maven.apache.org/maven2/$u/maven-metadata.xml | grep -o "<version>[^<]*</version>" | tail -6
+          done 2>&1 | tee probe.log
+
       - name: Build
         env:
           PYRUN_BUILD_PYTHON: ${{ steps.py.outputs.python-path }}
@@ -67,6 +74,7 @@ jobs:
         run: |
           mkdir -p /tmp/ci
           cp build.log /tmp/ci/ 2>/dev/null || echo "no log" > /tmp/ci/build.log
+          cp probe.log /tmp/ci/ 2>/dev/null || true
           tail -c 60000 build.log > /tmp/ci/build-tail.log 2>/dev/null || true
           cp out/*.apk /tmp/ci/ 2>/dev/null || true
           echo "${{ job.status }} ${{ github.sha }} run=${{ github.run_number }}" > /tmp/ci/STATUS
