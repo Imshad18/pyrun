@@ -38,7 +38,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.imshad.pyrun.databinding.ActivityMainBinding
@@ -62,7 +61,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var prefs: Prefs
     private lateinit var ws: Workspace
     private lateinit var console: Console
-    private lateinit var sheet: BottomSheetBehavior<LinearLayout>
 
     private class Tab(val file: File, val content: Content) {
         var dirty = false
@@ -220,23 +218,90 @@ class MainActivity : AppCompatActivity() {
         text.endBatchEdit()
     }
 
-    private fun setupConsole() {
-        sheet = BottomSheetBehavior.from(b.consoleSheet)
-        sheet.isFitToContents = false
-        sheet.halfExpandedRatio = 0.55f
-        sheet.expandedOffset = (64 * resources.displayMetrics.density).toInt()
-        sheet.state = BottomSheetBehavior.STATE_COLLAPSED
-        sheet.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
-            override fun onStateChanged(v: View, state: Int) {
-                b.consoleToggle.setImageResource(
-                    if (state == BottomSheetBehavior.STATE_COLLAPSED) R.drawable.ic_expand_less else R.drawable.ic_expand_more
-                )
-            }
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
-            override fun onSlide(v: View, offset: Float) {}
-        })
-        b.consoleHeader.setOnClickListener { toggleSheet() }
-        b.consoleToggle.setOnClickListener { toggleSheet() }
+    /** Height of the console when it is folded down to its header. */
+    private val consoleMin get() = dp(62)
+    private var consoleWanted = -1      // the height the user dragged to (px)
+    private var consoleFolded = true
+
+    private fun maxConsole(): Int = (b.coord.height - b.coord.paddingTop - b.coord.paddingBottom - dp(56 + 40 + 46 + 80))
+        .coerceAtLeast(consoleMin)
+
+    private fun applyConsoleHeight() {
+        val target = if (consoleFolded) consoleMin else consoleWanted.coerceIn(consoleMin, maxConsole())
+        val lp = b.consoleSheet.layoutParams
+        if (lp.height != target) {
+            lp.height = target
+            b.consoleSheet.layoutParams = lp
+        }
+        b.consoleToggle.setImageResource(if (consoleFolded) R.drawable.ic_expand_less else R.drawable.ic_expand_more)
+    }
+
+    private fun openConsole() {
+        if (!consoleFolded) return
+        consoleFolded = false
+        if (consoleWanted < dp(140)) consoleWanted = (b.coord.height * 0.42f).toInt()
+        applyConsoleHeight()
+    }
+
+    private fun foldConsole() {
+        consoleFolded = true
+        applyConsoleHeight()
+    }
+
+    private fun toggleConsole() = if (consoleFolded) openConsole() else foldConsole()
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun setupConsole() {
+        consoleWanted = prefs.consoleHeight
+        consoleFolded = prefs.consoleFolded
+        b.coord.post {
+            if (consoleWanted < dp(140)) consoleWanted = (b.coord.height * 0.35f).toInt()
+            applyConsoleHeight()
+        }
+        // keep the console inside the screen when the keyboard opens/closes
+        b.coord.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) b.coord.post { applyConsoleHeight() }
+        }
+        val slop = android.view.ViewConfiguration.get(this).scaledTouchSlop
+        val drag = object : View.OnTouchListener {
+            var startY = 0f
+            var startH = 0
+            var dragging = false
+            override fun onTouch(v: View, e: android.view.MotionEvent): Boolean {
+                when (e.actionMasked) {
+                    android.view.MotionEvent.ACTION_DOWN -> {
+                        startY = e.rawY; startH = b.consoleSheet.height; dragging = false
+                        return true
+                    }
+                    android.view.MotionEvent.ACTION_MOVE -> {
+                        val dy = startY - e.rawY
+                        if (!dragging && kotlin.math.abs(dy) > slop) dragging = true
+                        if (dragging) {
+                            val h = (startH + dy).toInt().coerceIn(consoleMin, maxConsole())
+                            consoleFolded = h <= consoleMin + dp(8)
+                            if (!consoleFolded) consoleWanted = h
+                            val lp = b.consoleSheet.layoutParams
+                            lp.height = h
+                            b.consoleSheet.layoutParams = lp
+                        }
+                        return true
+                    }
+                    android.view.MotionEvent.ACTION_UP -> {
+                        if (!dragging) toggleConsole() else applyConsoleHeight()
+                        prefs.consoleHeight = consoleWanted
+                        prefs.consoleFolded = consoleFolded
+                        return true
+                    }
+                    android.view.MotionEvent.ACTION_CANCEL -> { applyConsoleHeight(); return true }
+                }
+                return false
+            }
+        }
+        b.consoleGrip.setOnTouchListener(drag)
+        b.consoleHeader.setOnTouchListener(drag)
+        b.consoleToggle.setOnClickListener { toggleConsole(); prefs.consoleFolded = consoleFolded }
         b.consoleClear.setOnClickListener { console.clear() }
         b.consoleClear.setOnLongClickListener {
             copyText(console.plainText()); true
@@ -260,11 +325,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun toggleSheet() {
-        sheet.state = if (sheet.state == BottomSheetBehavior.STATE_COLLAPSED)
-            BottomSheetBehavior.STATE_HALF_EXPANDED else BottomSheetBehavior.STATE_COLLAPSED
-    }
-
     private fun setupTopBar() {
         b.btnDrawer.setOnClickListener { refreshFiles(); b.drawer.openDrawer(GravityCompat.START) }
         b.btnUndo.setOnClickListener { if (b.editor.canUndo()) b.editor.undo(); updateUndoButtons() }
@@ -273,6 +333,7 @@ class MainActivity : AppCompatActivity() {
         b.btnMore.setOnClickListener { showMoreMenu(it) }
         b.titleBox.setOnClickListener { currentTab()?.let { renameDialog(it.file) } }
         b.tabs.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        b.tabs.itemAnimator = null
         b.tabs.adapter = TabAdapter()
     }
 
@@ -344,6 +405,9 @@ class MainActivity : AppCompatActivity() {
         b.drawerPackages.setOnClickListener {
             b.drawer.closeDrawers(); startActivity(Intent(this, PackagesActivity::class.java))
         }
+        b.drawerLearn.setOnClickListener {
+            b.drawer.closeDrawers(); startActivity(Intent(this, LearnActivity::class.java))
+        }
         b.drawerSettings.setOnClickListener { b.drawer.closeDrawers(); settingsDialog() }
     }
 
@@ -353,7 +417,6 @@ class MainActivity : AppCompatActivity() {
                 when {
                     b.drawer.isDrawerOpen(GravityCompat.START) -> b.drawer.closeDrawers()
                     b.searchPanel.visibility == View.VISIBLE -> toggleSearch(false)
-                    sheet.state != BottomSheetBehavior.STATE_COLLAPSED -> sheet.state = BottomSheetBehavior.STATE_COLLAPSED
                     else -> {
                         saveAll()
                         isEnabled = false
@@ -370,7 +433,7 @@ class MainActivity : AppCompatActivity() {
         if (err != null) {
             b.subtitle.text = "python failed to start"
             console.system("Python failed to start:\n$err", Console.COLOR_ERR)
-            sheet.state = BottomSheetBehavior.STATE_HALF_EXPANDED
+            openConsole()
             return
         }
         updateSubtitle()
@@ -470,7 +533,7 @@ class MainActivity : AppCompatActivity() {
             saveTab(t); changed = true
         }
         if (changed) {
-            updateTitle(); b.tabs.adapter?.notifyDataSetChanged()
+            updateTitle(); b.tabs.adapter?.notifyItemRangeChanged(0, tabs.size)
         }
     }
 
@@ -495,7 +558,6 @@ class MainActivity : AppCompatActivity() {
         val l = (line - 1).coerceIn(0, e.text.lineCount - 1)
         e.setSelection(l, e.text.getColumnCount(l))
         e.ensureSelectionVisible()
-        sheet.state = BottomSheetBehavior.STATE_COLLAPSED
         e.requestFocus()
     }
 
@@ -515,7 +577,7 @@ class MainActivity : AppCompatActivity() {
         if (prefs.clearOnRun) console.clear()
         console.system("▶ ${t.file.name}  ·  ${SimpleDateFormat("HH:mm:ss", Locale.US).format(Date())}", Console.COLOR_VIOLET)
         b.gotoError.visibility = View.GONE
-        if (sheet.state == BottomSheetBehavior.STATE_COLLAPSED) sheet.state = BottomSheetBehavior.STATE_HALF_EXPANDED
+        openConsole()
         setRunning(true)
         val sink = object : PySink {
             override fun onOutput(text: String, isErr: Boolean) = console.write(text, isErr)
@@ -606,7 +668,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun onInputRequested() {
         console.drain()
-        if (sheet.state == BottomSheetBehavior.STATE_COLLAPSED) sheet.state = BottomSheetBehavior.STATE_HALF_EXPANDED
+        openConsole()
         b.statusText.text = "waiting for input…"
         setDot(R.color.lime)
         b.consoleInput.hint = "type and press send"
@@ -638,6 +700,7 @@ class MainActivity : AppCompatActivity() {
         m.add(0, 5, 4, "Share code")
         m.add(0, 6, 5, "Rename")
         m.add(0, 7, 6, "Go to line")
+        m.add(0, 13, 7, "Learn Python")
         m.add(0, 8, 7, "Examples")
         m.add(0, 9, 8, "Packages (pip)")
         m.add(0, 10, 9, "Settings")
@@ -657,6 +720,7 @@ class MainActivity : AppCompatActivity() {
                 10 -> settingsDialog()
                 11 -> confirm("Restart Python?", "Clears imported modules and stops anything running.") { restartPython() }
                 12 -> aboutDialog()
+                13 -> startActivity(Intent(this, LearnActivity::class.java))
             }
             true
         }
@@ -834,8 +898,30 @@ class MainActivity : AppCompatActivity() {
         handleIntent(intent)
     }
 
+    private fun openLesson(asset: String, reset: Boolean) {
+        val f = File(ws.root, asset)
+        val idx = tabs.indexOfFirst { it.file.absolutePath == f.absolutePath }
+        if (reset || !f.exists()) {
+            val text = assets.open(asset).bufferedReader().use { it.readText() }
+            if (idx >= 0) {
+                tabs[idx].dirty = false
+                tabs.removeAt(idx)
+                if (idx < current) current--
+                if (current >= tabs.size) current = tabs.size - 1
+            }
+            ws.write(f, text)
+        }
+        openFile(f)
+        refreshFiles()
+    }
+
     private fun handleIntent(intent: Intent?) {
         intent ?: return
+        intent.getStringExtra(EXTRA_LESSON)?.let { asset ->
+            openLesson(asset, intent.getBooleanExtra(EXTRA_RESET, false))
+            intent.removeExtra(EXTRA_LESSON)
+            return
+        }
         when (intent.action) {
             Intent.ACTION_VIEW, Intent.ACTION_EDIT -> intent.data?.let { importUri(it) }
             Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)?.let { text ->
@@ -927,6 +1013,7 @@ class MainActivity : AppCompatActivity() {
         inner class VH(v: View) : RecyclerView.ViewHolder(v) {
             val name: TextView = v.findViewById(R.id.tab_name)
             val close: ImageView = v.findViewById(R.id.tab_close)
+            val dot: View = v.findViewById(R.id.tab_dot)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
@@ -936,7 +1023,8 @@ class MainActivity : AppCompatActivity() {
 
         override fun onBindViewHolder(h: VH, position: Int) {
             val t = tabs[position]
-            h.name.text = if (t.dirty) "${t.file.name} ●" else t.file.name
+            if (h.name.text.toString() != t.file.name) h.name.text = t.file.name
+            h.dot.visibility = if (t.dirty) View.VISIBLE else View.INVISIBLE
             val sel = position == current
             h.itemView.isSelected = sel
             h.name.setTextColor(ContextCompat.getColor(this@MainActivity, if (sel) R.color.lime else R.color.cream))
@@ -978,5 +1066,10 @@ class MainActivity : AppCompatActivity() {
             h.itemView.setOnClickListener { openFile(f) }
             h.itemView.setOnLongClickListener { fileActions(f, it); true }
         }
+    }
+
+    companion object {
+        const val EXTRA_LESSON = "lesson"
+        const val EXTRA_RESET = "reset"
     }
 }

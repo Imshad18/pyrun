@@ -20,6 +20,15 @@
         android:textColor="@color/cream"
         android:textSize="13sp" />
 
+    <View
+        android:id="@+id/tab_dot"
+        android:layout_width="6dp"
+        android:layout_height="6dp"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/bg_dot"
+        android:backgroundTint="@color/pink"
+        android:visibility="invisible" />
+
     <ImageView
         android:id="@+id/tab_close"
         android:layout_width="26dp"

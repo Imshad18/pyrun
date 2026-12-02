@@ -6,244 +6,245 @@
     android:layout_height="match_parent"
     android:background="@color/bg">
 
-    <androidx.coordinatorlayout.widget.CoordinatorLayout
+    <LinearLayout
         android:id="@+id/coord"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
+        <!-- top bar -->
         <LinearLayout
-            android:id="@+id/main_column"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:paddingBottom="58dp">
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp">
 
-            <!-- top bar -->
+            <ImageView
+                android:id="@+id/btn_drawer"
+                style="@style/PyRun.IconButton"
+                android:contentDescription="Files"
+                android:src="@drawable/ic_menu" />
+
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:id="@+id/title_box"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/bg_row"
                 android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="4dp"
-                android:paddingEnd="4dp">
+                android:orientation="vertical"
+                android:paddingStart="6dp">
 
-                <ImageView
-                    android:id="@+id/btn_drawer"
-                    style="@style/PyRun.IconButton"
-                    android:contentDescription="Files"
-                    android:src="@drawable/ic_menu" />
+                <TextView
+                    android:id="@+id/title"
+                    android:layout_width="match_parent"
+                    android:layout_height="22dp"
+                    android:ellipsize="middle"
+                    android:fontFamily="@font/jetbrains_mono"
+                    android:singleLine="true"
+                    android:text="main.py"
+                    android:textColor="@color/cream"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
 
-                <LinearLayout
-                    android:id="@+id/title_box"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_row"
-                    android:gravity="center_vertical"
-                    android:orientation="vertical"
-                    android:paddingStart="6dp">
-
-                    <TextView
-                        android:id="@+id/title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="middle"
-                        android:fontFamily="@font/jetbrains_mono"
-                        android:singleLine="true"
-                        android:text="main.py"
-                        android:textColor="@color/cream"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/subtitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/jetbrains_mono"
-                        android:singleLine="true"
-                        android:text="starting python…"
-                        android:textColor="@color/lilac_dim"
-                        android:textSize="11sp" />
-                </LinearLayout>
-
-                <ImageView
-                    android:id="@+id/btn_undo"
-                    style="@style/PyRun.IconButton"
-                    android:contentDescription="Undo"
-                    android:src="@drawable/ic_undo" />
-
-                <ImageView
-                    android:id="@+id/btn_redo"
-                    style="@style/PyRun.IconButton"
-                    android:contentDescription="Redo"
-                    android:src="@drawable/ic_redo" />
-
-                <ImageView
-                    android:id="@+id/btn_search"
-                    style="@style/PyRun.IconButton"
-                    android:contentDescription="Search"
-                    android:src="@drawable/ic_search" />
-
-                <ImageView
-                    android:id="@+id/btn_more"
-                    style="@style/PyRun.IconButton"
-                    android:contentDescription="More"
-                    android:src="@drawable/ic_more" />
+                <TextView
+                    android:id="@+id/subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="16dp"
+                    android:fontFamily="@font/jetbrains_mono"
+                    android:singleLine="true"
+                    android:text="starting python…"
+                    android:textColor="@color/lilac_dim"
+                    android:textSize="11sp" />
             </LinearLayout>
 
-            <!-- open file tabs -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/tabs"
-                android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:clipToPadding="false"
-                android:orientation="horizontal"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:paddingBottom="6dp" />
+            <ImageView
+                android:id="@+id/btn_undo"
+                style="@style/PyRun.IconButton"
+                android:contentDescription="Undo"
+                android:src="@drawable/ic_undo" />
 
-            <!-- search / replace -->
+            <ImageView
+                android:id="@+id/btn_redo"
+                style="@style/PyRun.IconButton"
+                android:contentDescription="Redo"
+                android:src="@drawable/ic_redo" />
+
+            <ImageView
+                android:id="@+id/btn_search"
+                style="@style/PyRun.IconButton"
+                android:contentDescription="Search"
+                android:src="@drawable/ic_search" />
+
+            <ImageView
+                android:id="@+id/btn_more"
+                style="@style/PyRun.IconButton"
+                android:contentDescription="More"
+                android:src="@drawable/ic_more" />
+        </LinearLayout>
+
+        <!-- open file tabs -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/tabs"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:clipToPadding="false"
+            android:orientation="horizontal"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="6dp" />
+
+        <!-- search / replace -->
+        <LinearLayout
+            android:id="@+id/search_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="6dp"
+            android:visibility="gone">
+
             <LinearLayout
-                android:id="@+id/search_panel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:paddingBottom="6dp"
-                android:visibility="gone">
+                android:gravity="center_vertical">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <EditText
+                    android:id="@+id/search_text"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_field"
+                    android:fontFamily="@font/jetbrains_mono"
+                    android:hint="find"
+                    android:imeOptions="actionSearch"
+                    android:inputType="text"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:textColor="@color/cream"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/search_count"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical">
+                    android:fontFamily="@font/jetbrains_mono"
+                    android:minWidth="44dp"
+                    android:gravity="center"
+                    android:textColor="@color/lilac"
+                    android:textSize="12sp" />
 
-                    <EditText
-                        android:id="@+id/search_text"
-                        android:layout_width="0dp"
-                        android:layout_height="40dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_field"
-                        android:fontFamily="@font/jetbrains_mono"
-                        android:hint="find"
-                        android:imeOptions="actionSearch"
-                        android:inputType="text"
-                        android:paddingStart="12dp"
-                        android:paddingEnd="12dp"
-                        android:textColor="@color/cream"
-                        android:textSize="14sp" />
+                <ImageView
+                    android:id="@+id/search_prev"
+                    style="@style/PyRun.IconButton"
+                    android:contentDescription="Previous"
+                    android:src="@drawable/ic_arrow_up" />
 
-                    <TextView
-                        android:id="@+id/search_count"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/jetbrains_mono"
-                        android:minWidth="44dp"
-                        android:gravity="center"
-                        android:textColor="@color/lilac"
-                        android:textSize="12sp" />
+                <ImageView
+                    android:id="@+id/search_next"
+                    style="@style/PyRun.IconButton"
+                    android:contentDescription="Next"
+                    android:src="@drawable/ic_arrow_down" />
 
-                    <ImageView
-                        android:id="@+id/search_prev"
-                        style="@style/PyRun.IconButton"
-                        android:contentDescription="Previous"
-                        android:src="@drawable/ic_arrow_up" />
-
-                    <ImageView
-                        android:id="@+id/search_next"
-                        style="@style/PyRun.IconButton"
-                        android:contentDescription="Next"
-                        android:src="@drawable/ic_arrow_down" />
-
-                    <ImageView
-                        android:id="@+id/search_close"
-                        style="@style/PyRun.IconButton"
-                        android:contentDescription="Close"
-                        android:src="@drawable/ic_close" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:gravity="center_vertical">
-
-                    <EditText
-                        android:id="@+id/replace_text"
-                        android:layout_width="0dp"
-                        android:layout_height="40dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_field"
-                        android:fontFamily="@font/jetbrains_mono"
-                        android:hint="replace with"
-                        android:inputType="text"
-                        android:paddingStart="12dp"
-                        android:paddingEnd="12dp"
-                        android:textColor="@color/cream"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:id="@+id/replace_one"
-                        style="@style/PyRun.Key"
-                        android:layout_marginStart="8dp"
-                        android:text="replace" />
-
-                    <TextView
-                        android:id="@+id/replace_all"
-                        style="@style/PyRun.Key"
-                        android:layout_marginEnd="0dp"
-                        android:text="all" />
-                </LinearLayout>
+                <ImageView
+                    android:id="@+id/search_close"
+                    style="@style/PyRun.IconButton"
+                    android:contentDescription="Close"
+                    android:src="@drawable/ic_close" />
             </LinearLayout>
 
-            <View
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/stroke" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center_vertical">
+
+                <EditText
+                    android:id="@+id/replace_text"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_field"
+                    android:fontFamily="@font/jetbrains_mono"
+                    android:hint="replace with"
+                    android:inputType="text"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:textColor="@color/cream"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/replace_one"
+                    style="@style/PyRun.Key"
+                    android:layout_marginStart="8dp"
+                    android:text="replace" />
+
+                <TextView
+                    android:id="@+id/replace_all"
+                    style="@style/PyRun.Key"
+                    android:layout_marginEnd="0dp"
+                    android:text="all" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/stroke" />
+
+        <FrameLayout
+            android:id="@+id/editor_box"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
 
             <io.github.rosemoe.sora.widget.CodeEditor
                 android:id="@+id/editor"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
+                android:layout_height="match_parent" />
 
-            <!-- extra keys -->
-            <HorizontalScrollView
-                android:id="@+id/keys_scroll"
-                android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:background="@color/surface"
-                android:scrollbars="none">
+            <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+                android:id="@+id/fab_run"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="16dp"
+                android:fontFamily="@font/jetbrains_mono"
+                android:text="RUN"
+                android:textColor="@color/black"
+                android:textStyle="bold"
+                app:backgroundTint="@color/lime"
+                app:icon="@drawable/ic_play"
+                app:iconTint="@color/black" />
+        </FrameLayout>
 
-                <LinearLayout
-                    android:id="@+id/keys"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp" />
-            </HorizontalScrollView>
-        </LinearLayout>
-
-        <!-- console bottom sheet -->
+        <!-- console: drag the grip to any height -->
         <LinearLayout
             android:id="@+id/console_sheet"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="260dp"
             android:background="@drawable/bg_sheet"
-            android:elevation="12dp"
-            android:orientation="vertical"
-            app:behavior_hideable="false"
-            app:behavior_peekHeight="58dp"
-            app:behavior_fitToContents="false"
-            app:behavior_halfExpandedRatio="0.6"
-            app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:id="@+id/console_grip"
+                android:layout_width="match_parent"
+                android:layout_height="18dp">
+
+                <View
+                    android:layout_width="44dp"
+                    android:layout_height="5dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_handle" />
+            </FrameLayout>
 
             <LinearLayout
                 android:id="@+id/console_header"
                 android:layout_width="match_parent"
-                android:layout_height="58dp"
+                android:layout_height="44dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="18dp"
@@ -373,22 +374,24 @@
             </LinearLayout>
         </LinearLayout>
 
-        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-            android:id="@+id/fab_run"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_margin="16dp"
-            android:fontFamily="@font/jetbrains_mono"
-            android:text="RUN"
-            android:textColor="@color/black"
-            android:textStyle="bold"
-            app:backgroundTint="@color/lime"
-            app:icon="@drawable/ic_play"
-            app:iconTint="@color/black"
-            app:layout_anchor="@id/console_sheet"
-            app:layout_anchorGravity="top|end"
-            android:translationY="-60dp" />
-    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+        <!-- extra keys -->
+        <HorizontalScrollView
+            android:id="@+id/keys_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:background="@color/surface"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/keys"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp" />
+        </HorizontalScrollView>
+    </LinearLayout>
 
     <!-- file drawer -->
     <LinearLayout
@@ -475,6 +478,21 @@
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="@color/stroke" />
+
+        <TextView
+            android:id="@+id/drawer_learn"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:background="@drawable/bg_row"
+            android:drawablePadding="14dp"
+            android:fontFamily="@font/jetbrains_mono"
+            android:gravity="center_vertical"
+            android:paddingStart="20dp"
+            android:text="Learn Python · basics → advanced"
+            android:textColor="@color/cream"
+            android:textSize="14sp"
+            app:drawableStartCompat="@drawable/ic_book"
+            app:drawableTint="@color/lime" />
 
         <TextView
             android:id="@+id/drawer_packages"

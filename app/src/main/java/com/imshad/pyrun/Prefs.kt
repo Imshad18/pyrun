@@ -37,6 +37,13 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("chaquo_repo", true)
         set(v) = sp.edit().putBoolean("chaquo_repo", v).apply()
 
+    var consoleHeight: Int
+        get() = sp.getInt("console_height", -1)
+        set(v) = sp.edit().putInt("console_height", v).apply()
+    var consoleFolded: Boolean
+        get() = sp.getBoolean("console_folded", false)
+        set(v) = sp.edit().putBoolean("console_folded", v).apply()
+
     var openTabs: List<String>
         get() = sp.getString("tabs", "")!!.split('\n').filter { it.isNotBlank() }
         set(v) = sp.edit().putString("tabs", v.joinToString("\n")).apply()

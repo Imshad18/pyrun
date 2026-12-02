@@ -50,6 +50,10 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".LearnActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".PhoenixActivity"
             android:exported="false"
             android:process=":phoenix"
